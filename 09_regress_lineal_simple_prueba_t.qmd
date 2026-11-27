@@ -1,0 +1,354 @@
+---
+title: "Regresión Lineal Simple y prueba t de Student"
+author: "Kevin J. Paez"
+format: html
+editor: visual
+---
+
+# Cargar e instalar paquetes
+
+```{r}
+install.packages("car") # Para la prueba de Levene
+```
+
+```{r}
+library(tidyverse)
+library(here)
+library(rio)
+library(gtsummary)
+library(car)
+```
+
+![](images/clipboard-9133593.png)
+
+# Cargando los datos
+
+```{r}
+bajo_peso_limpio <- import(here("data", "bajo_peso_limpio.csv"))
+```
+
+# Sobre los datos para esta práctica
+
+El dataset \`bajo_peso_limpio\`, de 189 recién nacidos y sus madres, contiene datos sobre el peso al nacer (en gramos), el peso de la madre antes del embarazo (en kg), edad de la madre, raza, hábito de fumar y otros antecedentes clínicos.
+
+# 1 Regresión lineal simple
+
+Regresión **es una método para evaluar la asociación entre una variable dependiente** (tambien llamado desenlace Y) **y una o varias variables independiente**s (predictoras X1, X2,..., Xk).
+
+Los modelos de regresión lineal simple (o univariable) utilizan solo solo una variable independiente o predictora X. Ejemplos de preguntas de investigación se puede responder usando un modelo de regresión lineal:
+
+- ¿Existe una asociación entre el promedio final del curso de Métodos y Sistematización de Métodos Estadísticos (desenlace o variable dependiente) y las horas de sueño (predictor o variable independiente)?
+
+- ¿Existe una asociación entre el peso del recién nacido (gramos) y el peso de la madre antes del embarazo (kg)?
+
+La ultima pregunta es la que evaluaremos en esta práctica.
+
+```{r}
+bajo_peso_limpio <- bajo_peso_limpio |>
+  mutate(peso_madre_kg = peso_madre * 0.453592)
+```
+
+## 1.1 El problema en este ejercicio
+
+El desenlace Y de interés para este ejercicio es el peso al nacer (peso_nacer en gramos). Veamos la distribución de la variable y el promedio en un histograma.
+
+```{r}
+bajo_peso_limpio |>  
+  ggplot(aes(x = peso_nacer)) +
+  geom_histogram(
+    color = "white",
+    ) + 
+  labs(y = "Frecuencia", 
+       x = "Peso al nacer (g)") +
+  geom_vline(xintercept = mean(bajo_peso_limpio$peso_nacer, na.rm = TRUE),
+             color = "darkred", size = 1.5)
+```
+
+En estos datos, el promedio del peso al nacer es:
+
+```{r}
+mean(bajo_peso_limpio$peso_nacer, na.rm = TRUE)
+```
+
+Una observación importante a partir del histograma y el promedio es que existe una amplia variación entre los pesos al nacer de los recién nacidos. Podemos hipotetizar que otras variables (predictores) podrían influir en esta variación, por ejemplo, el peso de la madre antes del embarazo (peso_madre).
+
+## 1.2 Notación en el método de regresión lineal simple
+
+El método de regresión lineal simple encuentra la línea que mejor se ajusta a la descripción lineal entre el peso al nacer y el peso de la madre, tal como se muestra en la siguiente figura:
+
+```{r}
+plot(peso_nacer ~ peso_madre, data = bajo_peso_limpio,
+     col = "gray",
+     ylab = "Peso al nacer (g)",
+     xlab = "Peso de la madre (kg)",
+     las = 1,
+     pch = 20, 
+     font.lab = 2, font.axis = 2) 
+
+# La función lm() ajusta el modelo de regresión lineal
+abline(lm(peso_nacer ~ peso_madre, data = bajo_peso_limpio), lwd = 2, col = "darkred")
+```
+
+La ecuación siguiente ecuación describe un modelo de regresión lineal simple para 𝑌 usando un predictor continuo 𝑋. $$Y = \beta_0 + \beta_1 X + \epsilon$$
+
+Cuando ajustamos un modelo de regresión lineal simple a nuestros datos, estimamos (hallamos) los parámetros del modelo que mejor explican la relación entre las dos variables (desenlace y predictor), incluyendo los coeficientes (β₀, β₁) y el error (𝜀), que representa la variabilidad no explicada por el modelo.
+
+Para un predictor continuo, **el intercepto (β₀) es el valor esperado de Y** cuando X = 0 (es decir, el promedio del resultado cuando el predictor es cero). **La pendiente (β₁) es el cambio promedio en Y** por cada unidad de cambio en X.
+
+El **término de error (𝜀) representa la diferencia entre los valores observados y los valores predichos por el modelo.**
+
+Aplicado a nuestro ejemplo, el intercepto (β₀) representa el peso al nacer promedio cuando el peso de la madre es cero (aunque este valor puede no tener sentido práctico, es necesario matemáticamente). La pendiente (β₁) indica cuánto aumenta (o disminuye) en promedio el peso al nacer (en gramos) por cada kg adicional de peso materno antes del embarazo. El error (𝜀) recoge la variación individual que no es explicada solo por el peso de la madre.
+
+Asi que, como el objetivo es hallar los valores de los parámetros (β₀,β₁,𝜀), es apropiado decir que estamos 'ajustando el modelo de regresión lineal simple' para el problema planteado (la asociación entre el peso al nacer y el peso de la madre).
+
+## 1.3 Ajustando el modelo de regresión lineal simple para nuestro problema
+
+En R, usamos la función lm() para ajustar un modelo de regresión lineal. "lm" es la abreviatura para "linear model". Dentro de la función debemos indicarle como argumentos el desenlace X, el predictor Y y la data donde se encuentran las variables. Esta es la estructura para ajustar el modelo con la función lm: lm(y \~ x, data = mis_datos).
+
+Ajustando el modelo para nuestros datos
+
+```{r}
+modelo_ejemplo_kg = lm(peso_nacer ~ peso_madre_kg, data = bajo_peso_limpio)
+```
+
+Para ver los resultados, usamos la función summary() y dentro, el objeto modelo_ejemplo.
+
+```{r}
+summary(modelo_ejemplo_kg)
+```
+
+## 1.4 Interpretando los resultados
+
+La sección Coefficients del resultado:
+
+```{r}
+summary(modelo_ejemplo_kg)$coef
+```
+
+...muestra las estimaciones y las pruebas de hipótesis para el intercepto (β₀), etiquetado como (Intercept), y para el coeficiente del peso de la madre (la pendiente, β₁), etiquetado como "peso_madre_kg"
+
+En esta misma sección, la columna Estimate muestra los coeficientes estimados del modelo de regresión lineal simple. Así, el modelo que mejor se ajusta tiene un intercepto de 2369.62 y una pendiente de 9.765.
+
+La tabla de coeficientes también muestra el error estándar de cada estimación, su valor t y su valor p (etiquetado como Pr(\>\|t\|)). El valor p del intercepto usualmente no es de interés, pero el valor p del predictor (peso_madre_kg, p = 0.0105) prueba la hipótesis nula de que el desenlace NO tiene asociación con el predictor o, dicho de otra manera, que la pendiente es cero. La hipótesis nula plantea que la línea de mejor ajuste es una línea horizontal, lo que indicaría que el promedio esperado del desenlace es el mismo en todos los valores del predictor; es decir, que no existe asociación entre el desenlace (peso al nacer) y el predictor (peso materno.).
+
+Finalmente, el valor R-cuadrado es una medida de bondad de ajuste que varía entre 0 (sin asociación) y 1 (asociación lineal perfecta), y corresponde al cuadrado de la correlación de Pearson entre el desenlace y el predictor. Se interpreta como la proporción de la variación en el desenlace que es explicada por el modelo. En nuestro modelo, el R² (R-cuadrado) es 0.0345. Esto significa que aproximadamente el 3.45% de la variación en los valores de peso al nacer se explica por el peso de la madre antes del embarazo.
+
+## 1.5 ¿Cómo reportar los resultados del ajuste del modelo de regresión lineal simple?
+
+Tanto si se trata de una tesis o un artículo, abajo un ejemplo de cómo reportar los resultados del presente problema:
+
+> (...) empleamos un modelo de regresión lineal para evaluar la asociación entre el peso al nacer (g) y el peso de la madre antes del embarazo (kg) usando datos de 189 recién nacidos. El 3.45% de la variación en el peso al nacer fue explicada por el peso de la madre (R²=0.0345). Se encontró una asociación positiva significativa entre el peso al nacer y el peso materno (B=9.765; p \< 0.011). En promedio, por cada diferencia de 1 kg en el peso de la madre, los recién nacidos difieren en su peso promedio al nacer en 9.765 gramos.".
+
+Adicionalmente, es buena idea presentar los resultados en un tabla.
+
+```{r}
+theme_gtsummary_language("es")
+
+tabla_reporte <- modelo_ejemplo_kg |> 
+  tbl_regression(intercept = TRUE,
+                 estimate_fun = function(x) style_sigfig(x, digits = 4),
+                 pvalue_fun   = function(x) style_pvalue(x, digits = 3),
+                 label        = list(peso_madre_kg ~ "Peso de la madre (kg)")) |>
+  modify_caption("Regresión del peso al nacer (g) en función del peso de la madre (kg)")
+
+tabla_reporte
+```
+
+**Exportamos la tabla**
+
+```{r}
+tabla_reporte |> 
+  as_flex_table()  |> 
+  flextable::save_as_docx(path = "tabla_reporte.docx")
+```
+
+# 2 Prueba t de Student para muestras independientes
+
+Imagina que, ahora, queremos saber si el peso promedio al nacer (g) en hijos de madres que fuman es significativamente diferente del peso promedio al nacer en hijos de madres que no fuman. En esta situación, hay dos grupos (\`Sí\` y \`No\`) de muestras independientes.
+
+## 2.1 ¿Cuándo usar la prueba t de Student para muestras independientes?
+
+- Cuando los dos grupos de muestras a comparar han sido muestreadas de una distribución normal. Aquí podemos usar la prueba de Shapiro-Wilk.
+
+- Cuando las varianzas de los dos grupos son iguales. Esto puede ser evaluado con la prueba F.
+
+Usualmente, la hipótesis de la prueba t de Student son:
+
+- Hipótesis nula (H₀): No hay diferencia entre las medias de los dos grupos. $$H_0: \mu_1 = \mu_2$$
+- Hipótesis alternativa (H₁): Hay una diferencia entre las medias de los dos grupos. $$H_1: \mu_1 \neq \mu_2$$
+
+## 2.2 Sobre los datos para esta práctica
+
+El dataset "bajo_peso_limpio", de 189 registros, contiene datos del peso al nacer (en gramos), la variable hábito de fumar (\`fuma\`), el peso materno (en kilogramos) y otros datos clínicos y demográficos.
+
+## 2.3 Resumen y visualización
+
+Resumen
+
+Antes de realizar la prueba t de Student es importante conocer la distribución de los datos e identificar si hay valores perdidos o atípicos. Empecemos por el resumen:
+
+```{r}
+group_by(bajo_peso_limpio, fuma) |> 
+  summarise(
+    count = n(),
+    mean = mean(peso_nacer, na.rm = TRUE),
+    sd = sd(peso_nacer, na.rm = TRUE)
+  )
+```
+
+Visualización
+
+```{r}
+bajo_peso_limpio |>  
+  filter(!is.na(fuma)& !is.na(peso_nacer))  |> 
+  ggplot(aes(y = peso_nacer, x = fuma)) +
+  geom_boxplot() +
+  labs(y = "Peso al nacer (g)", x = "Madre fumadora")
+```
+
+## 2.4 Pruebas preliminares para evaluar los supuestos de la prueba t de Student
+
+Supuesto 1: los datos deben haber sido mostreados de una distribución normal.
+
+Para esto, usamos la prueba de Shapiro-wilk.
+
+```{r}
+bajo_peso_limpio |> 
+  filter(fuma == "No") |> 
+  summarise(shapiro = list(shapiro.test(peso_nacer))) |> 
+  pull(shapiro)
+```
+
+```{r}
+bajo_peso_limpio |> 
+  filter(fuma == "Sí") |> 
+  summarise(shapiro = list(shapiro.test(peso_nacer))) |> 
+  pull(shapiro)
+```
+
+En ambos grupos el valor \*p\* es mayor a 0.05 ("p = 0.3337\` para No y "p = 0.4195" para Sí),
+
+Supuesto 2:
+
+Las varianzas de los dos grupos son iguales. Para esto podemos usar la prueba F para evaluar la homogeneidad de varianzas. Esto esta implementado en la función var.test()
+
+```{r}
+var.test(peso_nacer ~ fuma, data = bajo_peso_limpio)
+```
+
+El valor p de la prueba F es p = 0.2254, el cual es mayor que el nivel de significancia α = 0.05. En conclusión, no hay una diferencia significativa entre las varianzas de los dos conjuntos de datos. Por lo tanto, podemos usar la prueba t clásica que asume igualdad de varianzas.
+
+## 2.5 Realizamos la prueba t para nuestros datos.
+
+```{r}
+t.test(peso_nacer ~ fuma, data = bajo_peso_limpio, var.equal = TRUE)
+```
+
+**Interpretando los resultados**
+
+El valor p de la prueba es 0.008667, lo cual es menor que el nivel de significancia α = 0.05. Por lo tanto, podemos concluir que el peso promedio al nacer de los bebés de madres no fumadoras (3055.70 g) es significativamente diferente (mayor) al peso promedio de los bebés de madres fumadoras (2771.92 g).
+
+# 3 Análisis de Varianza (ANOVA)
+
+El análisis de varianza (ANOVA), especificamente el ANOVA de una vía, es una extensión de la prueba t para muestras independientes cuando se comparan medias entre más de dos grupos. En el ANOVA de una vía, los datos se organizan en varios grupos basados en una única variable de agrupación (también llamada variable de factor). En este ejercicio, evaluamos si el peso al nacer (g) es significativamente distinto según la raza de la madre (raza).
+
+## 3.1 ¿Cuándo usar el ANOVA de una vía?
+
+- Las observaciones se obtienen de forma independiente y aleatoria de la población definida por los niveles del factor.
+
+- Los datos de cada nivel del factor se distribuyen normalmente.
+
+- Hipótesis nula (H₀): No hay diferencia entre las medias de los dos grupos.
+
+- Estas poblaciones normales tienen una varianza común. (Se puede usar la prueba de Levene para verificar esto.)
+
+## 3.2 Sobre los datos para esta práctica
+
+El dataset bajo_peso_limpio, contiene datos de peso al nacer (g) y la variable categórica \`raza\` con tres niveles: Afroamericana, Blanca y Otra.
+
+## 3.3 Resumen y visualización
+
+Resumen
+
+Antes de realizar la prueba de ANOVA es importante conocer la distribución de los datos e identificar si hay atípicos. Empecemos por el resumen:
+
+```{r}
+group_by(bajo_peso_limpio, raza) |> 
+  summarise(
+    count = n(),
+    mean = mean(peso_nacer, na.rm = TRUE),
+    sd = sd(peso_nacer, na.rm = TRUE),
+    min = min(peso_nacer, na.rm = TRUE),
+    max = max(peso_nacer, na.rm = TRUE)
+  )
+```
+
+Visualización
+
+```{r}
+bajo_peso_limpio |>  
+  filter(!is.na(raza)& !is.na(peso_nacer))  |> 
+  ggplot(aes(y = peso_nacer, x = raza)) +
+  geom_boxplot() +
+  labs(y = "Peso al nacer (g)", x = "Raza de la madre")
+```
+
+## 3.4 Pruebas preliminares para evaluar los supuestos del ANOVA
+
+```{r}
+bajo_peso_limpio <- bajo_peso_limpio |>
+    mutate(raza = as.factor(raza))
+```
+
+Supuesto 1: los datos deben haber sido muestreados de una distribución normal.
+
+```{r}
+bajo_peso_limpio |> 
+  filter(raza == "Afroamericana") |> 
+  summarise(shapiro = list(shapiro.test(peso_nacer))) |> 
+  pull(shapiro)
+```
+
+```{r}
+bajo_peso_limpio |> 
+  filter(raza == "Blanca") |> 
+  summarise(shapiro = list(shapiro.test(peso_nacer))) |> 
+  pull(shapiro)
+```
+
+```{r}
+bajo_peso_limpio |> 
+  filter(raza == "Otra") |> 
+  summarise(shapiro = list(shapiro.test(peso_nacer))) |> 
+  pull(shapiro)
+```
+
+Los tres grupos presentan valores p mayores a 0.05, cumpliendo con el supuesto de normalidad.
+
+Supuesto 2: Las varianzas de los dos grupos son iguales Para esto podemos usar la prueba de Levene para evaluar la homogeneidad de varianzas.
+
+```{r}
+leveneTest(peso_nacer ~ raza, data = bajo_peso_limpio)
+```
+
+El valor p de la prueba de Levene es p = 0.6267. Es mayor que el nivel de significancia α = 0.05.
+
+En conclusión, no hay una diferencia significativa entre las varianzas de los tres grupos de raza. Por lo tanto, se cumple el supuesto de igualdad de varianzas para aplicar el ANOVA.
+
+## 3.5 Rel ANOVA.alizamos la prueba de ANOVA de una vía para nuestros datos.
+
+```{r}
+res_anova = aov(peso_nacer ~ raza, data = bajo_peso_limpio)
+```
+
+```{r}
+summary(res_anova)
+```
+
+**Interpretando los resultados**
+
+Dado que el valor *p* obtenido (p = 0.00834) es menor que el nivel de significancia 0.05, se rechaza la hipótesis nula y concluimos que sí existen diferencias estadísticamente significativas en el peso promedio al nacer entre los grupos según la raza de la madre.
+
+```{r}
+TukeyHSD(res_anova)
+```

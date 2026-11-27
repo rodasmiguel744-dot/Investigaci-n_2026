@@ -1,0 +1,134 @@
+---
+title: "Estadística descriptiva: resumen de datos"
+author: "Rodas Lava MigueL"
+format: html
+editor: visual
+---
+
+# 1 Los paquetes y el dataset para esta sesión
+
+```{r}
+# install.packages("finalfit")
+# install.packages("flextable")
+# install.packages("gtsummary")
+```
+
+```{r}
+library(tidyverse)
+library(here)
+library(rio)
+library(gtsummary) ## Para la "Tabla 1"
+library(finalfit) ## Para recodificar
+library(flextable) ## Para exportar tablas
+```
+
+```{r}
+datos_bajo_peso <- read_csv("bajo_peso.csv")
+```
+
+# 2 Resumen de datos
+
+Un paso fundamental en el análisis de datos es la estadística descriptiva la cual la realizamos para resumir los datos y ganar conocimiento sobre estos. En la estadística descriptiva se pueden emplear medidas de resumen y gráficos. Esta sesión mostrará el uso de medidas de resumen para describir datos de pacientes. Pero primero, veamos los tipos de datos con lo que lidiaremos.
+
+# 3 El "paso 0" del análisis descriptivo
+
+```{r}
+str(datos_bajo_peso)
+```
+
+# 4 Resumen de variables categóricas
+
+```{r}
+table(datos_bajo_peso$bajo_peso, useNA = "ifany")
+```
+
+```{r}
+prop.table(table(datos_bajo_peso$bajo_peso, useNA = "ifany"))
+```
+
+```{r}
+datos_bajo_peso |> 
+  count(bajo_peso, sort = TRUE)
+```
+
+# 5 Resumen de variables continuas
+
+## 5.1 Media
+
+```{r}
+mean(datos_bajo_peso$peso_nacer, na.rm = TRUE)
+```
+
+## 5.2 La desviación estandard
+
+```{r}
+sd(datos_bajo_peso$bajo_peso, na.rm = TRUE)
+```
+
+## 5.3 Otras medidas de resumen
+
+```{r}
+median(datos_bajo_peso$edad_madre, na.rm = TRUE)
+```
+
+```{r}
+min(datos_bajo_peso$edad_madre, na.rm = TRUE)
+```
+
+```{r}
+IQR(datos_bajo_peso$edad_madre, na.rm = TRUE)
+```
+
+## 6 La función `summary()`
+
+```{r}
+summary(datos_bajo_peso$bajo_peso)
+```
+
+# 7 Resumen por otra variable
+
+```{r}
+datos_bajo_peso |> 
+  group_by(fuma) |> 
+  summarise(
+    promedio_peso = mean(peso_nacer, na.rm =TRUE),
+    DE = sd(peso_nacer, na.rm = TRUE),
+    total_madres = n()
+  )
+```
+
+```{r}
+datos_preparados <- datos_bajo_peso |>  
+  dplyr::mutate(
+    raza_decodificada = ifelse(raza == "Blanca", "Blanca", "No Blanca"),
+    raza_decodificada = as.factor(raza_decodificada) |> ff_label("Etnia de la madre"),
+    fuma                = as.factor(fuma)                |> ff_label("Hábito de fumar"),
+    hipertension        = as.factor(hipertension)        |> ff_label("Hipertensión 
+crónica"),
+    irritabilidad_utero = as.factor(irritabilidad_utero) |> ff_label("Irritabilidad uterina"),
+    bajo_peso           = as.factor(bajo_peso)           |> ff_label("Estado del recién nacido"),
+    edad_madre = ff_label(edad_madre, "Edad materna (años)"),
+    peso_madre = ff_label(peso_madre, "Peso materno pregestacional (lbs)"),
+    peso_nacer = ff_label(peso_nacer, "Peso del producto al nacer (g)")
+  )
+```
+
+### **8 Generación de la "Tabla 1" con el paquete de "gtsummary"**
+
+```{r}
+theme_gtsummary_language(language = "es") 
+theme_gtsummary_journal(journal = "jama") 
+
+tabla_final <- datos_preparados |> 
+  select(edad_madre, peso_madre, raza_decodificada, fuma, hipertension, irritabilidad_utero, peso_nacer, bajo_peso) |> 
+  tbl_summary(by = bajo_peso) |> 
+  modify_spanning_header(all_stat_cols() ~ "**Bajo Peso al Nacer**") |>
+  add_overall()
+```
+
+## 9. Exportando la tabla.
+
+```{r}
+tabla_word_flex = as_flex_table(tabla_final) 
+save_as_docx(tabla_word_flex, path = "tabla_1_datos_limpios.docx")
+```

@@ -1,0 +1,190 @@
+bajo_peso,edad_madre,peso_madre,raza,fuma,partos_prematuros,hipertension,irritabilidad_utero,visitas_medicas,peso_nacer,raza_decodificada
+No,19,182,Afroamericana,No,0,No,Sí,0,2523,No Blanca
+No,33,155,Otra,No,0,No,No,3,2551,No Blanca
+No,20,105,Blanca,Sí,0,No,No,1,2557,Blanca
+No,21,108,Blanca,Sí,0,No,Sí,2,2594,Blanca
+No,18,107,Blanca,Sí,0,No,Sí,0,2600,Blanca
+No,21,124,Otra,No,0,No,No,0,2622,No Blanca
+No,22,118,Blanca,No,0,No,No,1,2637,Blanca
+No,17,103,Otra,No,0,No,No,1,2637,No Blanca
+No,29,123,Blanca,Sí,0,No,No,1,2663,Blanca
+No,26,113,Blanca,Sí,0,No,No,0,2665,Blanca
+No,19,95,Otra,No,0,No,No,0,2722,No Blanca
+No,19,150,Otra,No,0,No,No,1,2733,No Blanca
+No,22,95,Otra,No,0,Sí,No,0,2751,No Blanca
+No,30,107,Otra,No,1,No,Sí,2,2750,No Blanca
+No,18,100,Blanca,Sí,0,No,No,0,2769,Blanca
+No,18,100,Blanca,Sí,0,No,No,0,2769,Blanca
+No,15,98,Afroamericana,No,0,No,No,0,2778,No Blanca
+No,25,118,Blanca,Sí,0,No,No,3,2782,Blanca
+No,20,120,Otra,No,0,No,Sí,0,2807,No Blanca
+No,28,120,Blanca,Sí,0,No,No,1,2821,Blanca
+No,32,121,Otra,No,0,No,No,2,2835,No Blanca
+No,31,100,Blanca,No,0,No,Sí,3,2835,Blanca
+No,36,202,Blanca,No,0,No,No,1,2836,Blanca
+No,28,120,Otra,No,0,No,No,0,2863,No Blanca
+No,25,120,Otra,No,0,No,Sí,2,2877,No Blanca
+No,28,167,Blanca,No,0,No,No,0,2877,Blanca
+No,17,122,Blanca,Sí,0,No,No,0,2906,Blanca
+No,29,150,Blanca,No,0,No,No,2,2920,Blanca
+No,26,168,Afroamericana,Sí,0,No,No,0,2920,No Blanca
+No,17,113,Afroamericana,No,0,No,No,1,2920,No Blanca
+No,17,113,Afroamericana,No,0,No,No,1,2920,No Blanca
+No,24,90,Blanca,Sí,1,No,No,1,2948,Blanca
+No,35,121,Afroamericana,Sí,1,No,No,1,2948,No Blanca
+No,25,155,Blanca,No,0,No,No,1,2977,Blanca
+No,25,125,Afroamericana,No,0,No,No,0,2977,No Blanca
+No,29,140,Blanca,Sí,0,No,No,2,2977,Blanca
+No,19,138,Blanca,Sí,0,No,No,2,2977,Blanca
+No,27,124,Blanca,Sí,0,No,No,0,2922,Blanca
+No,31,215,Blanca,Sí,0,No,No,2,3005,Blanca
+No,33,109,Blanca,Sí,0,No,No,1,3033,Blanca
+No,21,185,Afroamericana,Sí,0,No,No,2,3042,No Blanca
+No,19,189,Blanca,No,0,No,No,2,3062,Blanca
+No,23,130,Afroamericana,No,0,No,No,1,3062,No Blanca
+No,21,160,Blanca,No,0,No,No,0,3062,Blanca
+No,18,90,Blanca,Sí,0,No,Sí,0,3062,Blanca
+No,18,90,Blanca,Sí,0,No,Sí,0,3062,Blanca
+No,32,132,Blanca,No,0,No,No,4,3080,Blanca
+No,19,132,Otra,No,0,No,No,0,3090,No Blanca
+No,24,115,Blanca,No,0,No,No,2,3090,Blanca
+No,22,85,Otra,Sí,0,No,No,0,3090,No Blanca
+No,22,120,Blanca,No,0,Sí,No,1,3100,Blanca
+No,23,128,Otra,No,0,No,No,0,3104,No Blanca
+No,22,130,Blanca,Sí,0,No,No,0,3132,Blanca
+No,30,95,Blanca,Sí,0,No,No,2,3147,Blanca
+No,19,115,Otra,No,0,No,No,0,3175,No Blanca
+No,16,110,Otra,No,0,No,No,0,3175,No Blanca
+No,21,110,Otra,Sí,0,No,Sí,0,3203,No Blanca
+No,30,153,Otra,No,0,No,No,0,3203,No Blanca
+No,20,103,Otra,No,0,No,No,0,3203,No Blanca
+No,17,119,Otra,No,0,No,No,0,3225,No Blanca
+No,17,119,Otra,No,0,No,No,0,3225,No Blanca
+No,23,119,Otra,No,0,No,No,2,3232,No Blanca
+No,24,110,Otra,No,0,No,No,0,3232,No Blanca
+No,28,140,Blanca,No,0,No,No,0,3234,Blanca
+No,26,133,Otra,Sí,2,No,No,0,3260,No Blanca
+No,20,169,Otra,No,1,No,Sí,1,3274,No Blanca
+No,24,115,Otra,No,0,No,No,2,3274,No Blanca
+No,28,250,Otra,Sí,0,No,No,6,3303,No Blanca
+No,20,141,Blanca,No,2,No,Sí,1,3317,Blanca
+No,22,158,Afroamericana,No,1,No,No,2,3317,No Blanca
+No,22,112,Blanca,Sí,2,No,No,0,3317,Blanca
+No,31,150,Otra,Sí,0,No,No,2,3321,No Blanca
+No,23,115,Otra,Sí,0,No,No,1,3331,No Blanca
+No,16,112,Afroamericana,No,0,No,No,0,3374,No Blanca
+No,16,135,Blanca,Sí,0,No,No,0,3374,Blanca
+No,18,229,Afroamericana,No,0,No,No,0,3402,No Blanca
+No,25,140,Blanca,No,0,No,No,1,3416,Blanca
+No,32,134,Blanca,Sí,1,No,No,4,3430,Blanca
+No,20,121,Afroamericana,Sí,0,No,No,0,3444,No Blanca
+No,23,190,Blanca,No,0,No,No,0,3459,Blanca
+No,22,131,Blanca,No,0,No,No,1,3460,Blanca
+No,32,170,Blanca,No,0,No,No,0,3473,Blanca
+No,30,110,Otra,No,0,No,No,0,3544,No Blanca
+No,20,127,Otra,No,0,No,No,0,3487,No Blanca
+No,23,123,Otra,No,0,No,No,0,3544,No Blanca
+No,17,120,Otra,Sí,0,No,No,0,3572,No Blanca
+No,19,105,Otra,No,0,No,No,0,3572,No Blanca
+No,23,130,Blanca,No,0,No,No,0,3586,Blanca
+No,36,175,Blanca,No,0,No,No,0,3600,Blanca
+No,22,125,Blanca,No,0,No,No,1,3614,Blanca
+No,24,133,Blanca,No,0,No,No,0,3614,Blanca
+No,21,134,Otra,No,0,No,No,2,3629,No Blanca
+No,19,235,Blanca,Sí,0,Sí,No,0,3629,Blanca
+No,25,95,Blanca,Sí,3,No,Sí,0,3637,Blanca
+No,16,135,Blanca,Sí,0,No,No,0,3643,Blanca
+No,29,135,Blanca,No,0,No,No,1,3651,Blanca
+No,29,154,Blanca,No,0,No,No,1,3651,Blanca
+No,19,147,Blanca,Sí,0,No,No,0,3651,Blanca
+No,19,147,Blanca,Sí,0,No,No,0,3651,Blanca
+No,30,137,Blanca,No,0,No,No,1,3699,Blanca
+No,24,110,Blanca,No,0,No,No,1,3728,Blanca
+No,19,184,Blanca,Sí,0,Sí,No,0,3756,Blanca
+No,24,110,Otra,No,1,No,No,0,3770,No Blanca
+No,23,110,Blanca,No,0,No,No,1,3770,Blanca
+No,20,120,Otra,No,0,No,No,0,3770,No Blanca
+No,25,241,Afroamericana,No,0,Sí,No,0,3790,No Blanca
+No,30,112,Blanca,No,0,No,No,1,3799,Blanca
+No,22,169,Blanca,No,0,No,No,0,3827,Blanca
+No,18,120,Blanca,Sí,0,No,No,2,3856,Blanca
+No,16,170,Afroamericana,No,0,No,No,4,3860,No Blanca
+No,32,186,Blanca,No,0,No,No,2,3860,Blanca
+No,18,120,Otra,No,0,No,No,1,3884,No Blanca
+No,29,130,Blanca,Sí,0,No,No,2,3884,Blanca
+No,33,117,Blanca,No,0,No,Sí,1,3912,Blanca
+No,20,170,Blanca,Sí,0,No,No,0,3940,Blanca
+No,28,134,Otra,No,0,No,No,1,3941,No Blanca
+No,14,135,Blanca,No,0,No,No,0,3941,Blanca
+No,28,130,Otra,No,0,No,No,0,3969,No Blanca
+No,25,120,Blanca,No,0,No,No,2,3983,Blanca
+No,16,95,Otra,No,0,No,No,1,3997,No Blanca
+No,20,158,Blanca,No,0,No,No,1,3997,Blanca
+No,26,160,Otra,No,0,No,No,0,4054,No Blanca
+No,21,115,Blanca,No,0,No,No,1,4054,Blanca
+No,22,129,Blanca,No,0,No,No,0,4111,Blanca
+No,25,130,Blanca,No,0,No,No,2,4153,Blanca
+No,31,120,Blanca,No,0,No,No,2,4167,Blanca
+No,35,170,Blanca,No,1,No,No,1,4174,Blanca
+No,19,120,Blanca,Sí,0,No,No,0,4238,Blanca
+No,24,116,Blanca,No,0,No,No,1,4593,Blanca
+No,45,123,Blanca,No,0,No,No,1,4990,Blanca
+Sí,28,120,Otra,Sí,1,No,Sí,0,709,No Blanca
+Sí,29,130,Blanca,No,0,No,Sí,2,1021,Blanca
+Sí,34,187,Afroamericana,Sí,0,Sí,No,0,1135,No Blanca
+Sí,25,105,Otra,No,1,Sí,No,0,1330,No Blanca
+Sí,25,85,Otra,No,0,No,Sí,0,1474,No Blanca
+Sí,27,150,Otra,No,0,No,No,0,1588,No Blanca
+Sí,23,97,Otra,No,0,No,Sí,1,1588,No Blanca
+Sí,24,128,Afroamericana,No,1,No,No,1,1701,No Blanca
+Sí,24,132,Otra,No,0,Sí,No,0,1729,No Blanca
+Sí,21,165,Blanca,Sí,0,Sí,No,1,1790,Blanca
+Sí,32,105,Blanca,Sí,0,No,No,0,1818,Blanca
+Sí,19,91,Blanca,Sí,2,No,Sí,0,1885,Blanca
+Sí,25,115,Otra,No,0,No,No,0,1893,No Blanca
+Sí,16,130,Otra,No,0,No,No,1,1899,No Blanca
+Sí,25,92,Blanca,Sí,0,No,No,0,1928,Blanca
+Sí,20,150,Blanca,Sí,0,No,No,2,1928,Blanca
+Sí,21,200,Afroamericana,No,0,No,Sí,2,1928,No Blanca
+Sí,24,155,Blanca,Sí,1,No,No,0,1936,Blanca
+Sí,21,103,Otra,No,0,No,No,0,1970,No Blanca
+Sí,20,125,Otra,No,0,No,Sí,0,2055,No Blanca
+Sí,25,89,Otra,No,2,No,No,1,2055,No Blanca
+Sí,19,102,Blanca,No,0,No,No,2,2082,Blanca
+Sí,19,112,Blanca,Sí,0,No,Sí,0,2084,Blanca
+Sí,26,117,Blanca,Sí,1,No,No,0,2084,Blanca
+Sí,24,138,Blanca,No,0,No,No,0,2100,Blanca
+Sí,17,130,Otra,Sí,1,No,Sí,0,2125,No Blanca
+Sí,20,120,Afroamericana,Sí,0,No,No,3,2126,No Blanca
+Sí,22,130,Blanca,Sí,1,No,Sí,1,2187,Blanca
+Sí,27,130,Afroamericana,No,0,No,Sí,0,2187,No Blanca
+Sí,20,80,Otra,Sí,0,No,Sí,0,2211,No Blanca
+Sí,17,110,Blanca,Sí,0,No,No,0,2225,Blanca
+Sí,25,105,Otra,No,1,No,No,1,2240,No Blanca
+Sí,20,109,Otra,No,0,No,No,0,2240,No Blanca
+Sí,18,148,Otra,No,0,No,No,0,2282,No Blanca
+Sí,18,110,Afroamericana,Sí,1,No,No,0,2296,No Blanca
+Sí,20,121,Blanca,Sí,1,No,Sí,0,2296,Blanca
+Sí,21,100,Otra,No,1,No,No,4,2301,No Blanca
+Sí,26,96,Otra,No,0,No,No,0,2325,No Blanca
+Sí,31,102,Blanca,Sí,1,No,No,1,2353,Blanca
+Sí,15,110,Blanca,No,0,No,No,0,2353,Blanca
+Sí,23,187,Afroamericana,Sí,0,No,No,1,2367,No Blanca
+Sí,20,122,Afroamericana,Sí,0,No,No,0,2381,No Blanca
+Sí,24,105,Afroamericana,Sí,0,No,No,0,2381,No Blanca
+Sí,15,115,Otra,No,0,No,Sí,0,2381,No Blanca
+Sí,23,120,Otra,No,0,No,No,0,2410,No Blanca
+Sí,30,142,Blanca,Sí,1,No,No,0,2410,Blanca
+Sí,22,130,Blanca,Sí,0,No,No,1,2410,Blanca
+Sí,17,120,Blanca,Sí,0,No,No,3,2414,Blanca
+Sí,23,110,Blanca,Sí,1,No,No,0,2424,Blanca
+Sí,17,120,Afroamericana,No,0,No,No,2,2438,No Blanca
+Sí,26,154,Otra,No,1,Sí,No,1,2442,No Blanca
+Sí,20,105,Otra,No,0,No,No,3,2450,No Blanca
+Sí,26,190,Blanca,Sí,0,No,No,0,2466,Blanca
+Sí,14,101,Otra,Sí,1,No,No,0,2466,No Blanca
+Sí,28,95,Blanca,Sí,0,No,No,2,2466,Blanca
+Sí,14,100,Otra,No,0,No,No,2,2495,No Blanca
+Sí,23,94,Otra,Sí,0,No,No,0,2495,No Blanca
+Sí,17,142,Afroamericana,No,0,Sí,No,0,2495,No Blanca
+Sí,21,130,Blanca,Sí,0,Sí,No,3,2495,Blanca

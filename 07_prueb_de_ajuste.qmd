@@ -1,0 +1,208 @@
+---
+title: "Bondad de ajuste: Bajo Peso"
+format: html
+editor: 
+  markdown: 
+    wrap: 72
+---
+
+### Glosario introductorio
+
+**1. Modelo estadístico**\
+Es una representación matemática que **describe relaciones entre
+variables.** Se utiliza para hacer inferencias, predicciones o entender
+el comportamiento de los datos.
+
+**2. Variable continua**\
+Tipo de variable numérica que **puede tomar un número infinito de
+valores dentro de un rango** (por ejemplo, el peso de la madre o el peso
+del recien nacido).
+
+**3. Distribución de probabilidad**\
+**Describe cómo se distribuyen los valores posibles** de una **variable
+aleatoria.** Algunas distribuciones comunes incluyen la normal, binomial
+y chi-cuadrado.
+
+**4. Hipótesis nula (H₀)**\
+Proposición que se plantea al inicio de una prueba estadística y que
+**indica la ausencia de efecto o diferencia.** **Se rechaza o no según
+el valor** **p** obtenido.
+
+**5. Valor p**\
+**Probabilidad de obtener un resultado igual o más extremo que el
+observado**, si la hipótesis nula fuera cierta. Un valor p menor a 0.05
+suele considerarse estadísticamente significativo.
+
+# ¿Que son las *pruebas de bondad* *de ajuste*?
+
+Las pruebas de bondad de ajuste **evalúan qué tan bien los datos**
+observados **se ajustan a los valores esperados** según un modelo
+estadístico.
+
+La bondad de ajuste **puede evaluarse en al menos dos escenarios**
+principales:
+
+### 1. En modelos de regresión
+
+Por ejemplo, un estudiante podría aplicar un modelo de regresión lineal
+***para evaluar la relación entre el peso de la ,madre y el peso del
+bebé al nacer***.
+
+**Para determinar si el modelo es adecuado para explicar esta
+relación**, se puede **calcular el estadístico de bondad de ajuste R².**
+
+El **estadístico R²** mide el **porcentaje de variabilidad** de la
+**variable dependiente** (en este caso, el peso al nacer) que es
+explicado por el modelo de regresión. Cuanto mayor sea el valor de R²,
+mejor será el ajuste del modelo a los datos observados.
+
+### 2. En distribuciones de probabilidad
+
+En algunos casos, el modelo estadístico que se desea aplicar requiere
+que los datos sigan una distribución de probabilidad específica, como la
+distribución normal.
+
+Por otro lado, **muchas pruebas de hipótesis utilizan** **estadísticos
+de prueba** (no necesariamente modelos completos). Por ejemplo:
+
+- Las **pruebas t** (t de Student) usan el estadístico *t*.
+
+- El **ANOVA** usa el estadístico *F*.
+
+- Las **pruebas de chi-cuadrado** usan el estadístico χ².
+
+Estas pruebas se basan en las distribuciones teóricas de estos
+estadísticos para calcular los valores p, los cuales permiten decidir si
+aceptar o rechazar la hipótesis nula.
+
+Este esta sesión práctica se enfocará en el segundo escenario.
+
+# Cargamos los paquetes necesarios
+
+```{r}
+library(rio)
+library(here)
+```
+
+# Cargar los datos
+
+```{r}
+bajo_peso_limpio <- import(here("data", "bajo_peso_limpio.csv"))
+```
+
+# 1. Para datos continuos
+
+La **prueba t de Student y el ANOVA** son dos pruebas estadísticas
+ampliamente utilizadas que permiten evaluar si el valor promedio de una
+variable numérica difiere entre dos o más grupos o categorías.
+
+**Ambas pruebas asumen** que la variable continua sigue una distribución
+normal.\
+Pero, **¿cómo podemos comprobar si esta condición se cumple?**\
+Mediante una prueba de bondad de ajuste.
+
+Una de las pruebas más comunes para evaluar la normalidad de una
+variable numérica es la **prueba de Shapiro-Wilk**. Esta prueba
+**permite determinar si los datos provienen de una distribución
+normal,** lo cual **es un requisito clave antes de aplicar pruebas**
+como la t de Student o el ANOVA.
+
+## Para la variable peso_madre
+
+Esta variable corresponde al peso de la madre en kg antes del embarazo.
+
+```{r}
+shapiro.test(bajo_peso_limpio$peso_madre)
+```
+
+H0: Los datos de circunferencia de peso_madre presentan una distribucion
+normal.
+
+H1: Los datos de circunferencia de peso_madre no presentan una
+distribucion normal.
+
+Nivel de significancia (margen error) =5% =0.05
+
+p valor=2.242e-10= 0.0001017866 \< 0.05
+
+Se acepta H1, lo cual indica que los datos de circunferencia de
+peso_madre no presentan una distribucion normal.
+
+## Para la variable peso_nacer
+
+Esta variable corresponde al peso del recién nacido en gramos.
+
+```{r}
+shapiro.test(bajo_peso_limpio$peso_nacer)
+```
+
+Nivel de significancia (margen error) =5% =0.05
+
+p valor=2.242e-10= 0.4353 \< 0.05
+
+Se acepta H1, lo cual indica que los datos de peso_nacer presentan una
+distribucion normal.
+
+## Respecto a la interpretación de los dos resultados
+
+Las hipótesis de la prueba de Shapiro-Wilk
+
+- La hipótesis nula (H₀) establece que la muestra proviene de una
+  distribución normal.
+
+- La hipótesis alternativa (H₁) plantea que la muestra no proviene de
+  una distribución normal.
+
+Si tomamos en cuenta que el valor de p es \< 0.05, entonces el resultado
+de la evaluación de normalidad para la variable "peso_madre" indica que
+esta variable NO tiene una distribución normal.
+
+En cambio, el resultado para la variable "peso_nacer" indica que la
+muestra sí proviene de una distribución normal.
+
+# 2. Para datos categóricos
+
+Respecto al dataset asignado, este contiene información sobre la
+presencia de bajo peso al nacer. En esta muestra, el número de recién
+nacidos con bajo peso es 59 de un total de 189 (y 130 sin bajo peso)
+
+```{r}
+table(bajo_peso_limpio$bajo_peso)
+```
+
+Un estudio realizado en Perú reportó una prevalencia nacional de bajo
+peso al nacer del 6.0% (0.06) (DOI:
+<https://doi.org/10.25176/rfmh.v20i3.2459>
+
+En este caso, la prevalencia reportada en el estudio representa el valor
+esperado (0.06 para bajo peso y 0.94 para peso normal), mientras que la
+prevalencia observada en nuestro conjunto de datos (59/189 =31.2%)
+representa el valor observado.
+
+Uno de los objetivos de nuestro análisis es evaluar si la proporción
+observada de bajo peso al nacer difiere de la proporción esperada. Para
+ello, se utilizara la prueba de bondad de ajuste de Chi-cuadrado.
+
+Las hipótesis de esta prueba son las siguientes:
+
+- **Hipótesis nula (H₀):** No existe una diferencia significativa entre
+  la proporción observada y la esperada.
+
+- **Hipótesis alternativa (H₁):** Existe una diferencia significativa
+  entre la proporción observada y la esperada.
+
+En R, esta prueba se realiza mediante la función `chisq.test()`, a la
+cual se deben proporcionar los valores observados y las proporciones
+esperadas para llevar a cabo la comparación.
+
+```{r}
+chisq.test(x = c(59, 130), p = c(0.06, 0.94))
+```
+
+Interpretación
+
+Dado que el valor de p obtenido (p = 2.2e-16 = 0.0000002475 ) es menor a
+0.05, rechazamos la hipótesis nula y concluimos que las proporciones
+observadas de bajo peso al nacer en nuestra muestra (31.2%) sí son
+significativamente diferentes de la prevalencia nacional esperada en el
+Perú (6.0%).

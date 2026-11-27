@@ -1,0 +1,270 @@
+---
+title: "Regresión Logistica y Regresión de Poisson"
+author: "Kevin J. Paez"
+format: html
+editor: visual
+---
+
+# Cargar e instalar paquetes
+
+```{r}
+library(tidyverse)
+library(here)
+library(rio)
+library(gtsummary)
+library(car)
+```
+
+## Cargando los datos
+
+```{r}
+bajo_peso_limpio <- import(here("data", "bajo_peso_limpio.csv"))
+```
+
+## Sobre los datos para esta práctica
+
+El dataset "bajo_peso_limpio" incluye información de 189 recién nacidos y sus madres. Contiene datos sobre el desenlace de bajo peso al nacer (Si o No), el número de partos prematuros previos, así como variables clínicas y demográficas como edad materna, hábito de fumar, presencia de hipertensión e irritabilidad uterina, entre otras.
+
+## Importante, antes de iniciar
+
+La estimación de asociación entre variables para esta sesión es un análisis univariado o no ajustado. En un estudio formal, tesis o artículo científico, que haga empleo de un análisis de regresión logística o regresión de Poisson es necesario procedimientos adicionales, incluyendo la evaluación del ajuste del modelo y el análisis multivariado o ajustado. Lo último, lo veremos en una sesión posterior.
+
+# 1 Regresión logística binaria
+
+La regresión logística binaria es similar a la regresión lineal en el sentido de que modela un desenlace (variable dependiente) en función de uno o más predictores. Sin embargo, la principal diferencia es que en la regresión logística el desenlace debe ser dicotómico: es decir, una variable que solo toma dos posibles valores. La regresión logística nos permite responder preguntas como:
+
+- ¿Cuál es la asociación entre el bajo peso al nacer (Sí o No) y la edad de la madre?
+
+- ¿Existe relación entre el bajo peso al nacer (Sí o No) y la hipertensión durante el embarazo?
+
+Al igual que en la regresión lineal, la regresión logística permite comprobar la hipótesis nula (no hay asociación), estimar la magnitud de la asociación (usando Odds Ratio) y calcular su intervalo de confianza al 95%.
+
+## 1.1 Aspectos básicos para la interpretación la regresión logística
+
+¿Qué son los odds (posibilidades)?
+
+Si 𝑝 es la probabilidad de que ocurra un evento (por ejemplo, muerte), entonces los odds (posibilidades) son el cociente 𝑝/1−𝑝, es decir, la razón entre la probabilidad de que ocurra el evento y la probabilidad de que no ocurra. En medicina, comúnmente se trabaja con el logaritmo natural de los odds, conocido como log-odds o logit. Por ejemplo, si un evento tiene una probabilidad del 75%, sus odds son 0.75/0.25=3, lo que se lee como "3 a 1".
+
+Otro ejemplo: en una reunión de cinco personas (incluyéndote), cada una escribe su nombre para un sorteo. Tu probabilidad de ganar es 1/5 = 0.20, pero los odds de ganar son 1 a 4 (0.25), porque hay un papel con tu nombre y cuatro sin él; una oportunidad de ganar y cuatro de perder.
+
+Entonces, existe una relación directa entre odds y probabilidad, pero expresan lo mismo en diferentes escalas. Los odds son mayores que 1 si, y solo si, la probabilidad es mayor que 0.5; son menores que 1 si la probabilidad es menor que 0.5; y son exactamente 1 cuando la probabilidad es 0.5.
+
+En estudios con modelos de regresión logística para analizar asociaciones, reportamos los odds ratios (OR), que comparan los odds entre grupos.
+
+¿Qué son los Odds Ratio (OR)?
+
+Un *odds ratio* (OR) compara las *odds* (posibilidades) de que ocurra un evento entre dos grupos diferentes. Por ejemplo, supongamos que la probabilidad de enfermedad es 0.35 en hombres y 0.25 en mujeres. Entonces, el OR sería:
+
+$$\frac{0.35}{1 - 0.35} \div \frac{0.25}{1 - 0.25} = \frac{0.35}{0.65} \div \frac{0.25}{0.75} = 0.538 \div 0.333 = 1.62$$
+
+Un OR mayor que 1 (o menor que 1) implica una asociación positiva (o negativa) entre un predictor continuo y el desenlace. Un OR de 1 implica que no hay asociación. Finalmente, como lo mostrado aquí, la medida de OR tiene dirección e intensidad. A esto lo conocemos como una medida de efecto. OR es una de las varias que son usadas para reportar estudios en epidemiología.
+
+## 1.1 El problema en este ejercicio
+
+El desenlace de interés para este ejercicio es la variable bajo peso al nacer (en el dataset, bajo_peso). Evaluaremos la relación entre el bajo peso al nacer y la presencia de hipertensión en las madres evaluadas.
+
+## 1.2 Estimando OR usando regresión logística para un predictor categórico
+
+Antes de estimar el OR usando regresión logística, debemos convertir la variable hipertensión a factor (variable categórica en R). Además, establecemos el nivel "No" como referencia, para así estimar el OR comparando madres que tienen hipertensión frente a aquellas sin hipertensión. Hacemos lo mismo con la variable desenlace (\`bajo_peso\`), de modo que "No" sea la categoría de referencia y "Sí" sea considerado el evento.
+
+```{r}
+bajo_peso_1 <- bajo_peso_limpio |> 
+  mutate(hipertension = relevel(as.factor(hipertension), ref = "No"),
+         fuma = relevel(as.factor(fuma), ref = "No"),
+         bajo_peso = relevel(as.factor(bajo_peso), ref = "No"))
+```
+
+A continuación, usamos la función `glm()`, general linear model, con el argumento family = binomial para ajustar una regresión logística y `summary()` para ver los resultados.
+
+```{r}
+regre_log <- glm(bajo_peso ~ hipertension,
+                 family = binomial, 
+                 data = bajo_peso_1)
+
+summary(regre_log)
+```
+
+El coeficiente de regresión para hipertensionSi (1.2135) representa el logaritmo del OR para tener un bebe con bajo peso, comparando madres hipertensas con madres no hipertensas.
+
+Para obtener el OR en sí (como usualmente se reporta en los estudios), exponenciamos el coeficiente usando la función exp()
+
+```{r}
+exp(coef(regre_log)[-1]) # [-1] elimina la primera fila, al intercepto.
+```
+
+Usamos la función `confint()` para calcular los intervalos de confianza (IC) al 95% para el coeficientes de regresión, y exponenciamos estos valores para obtener los IC del 95% para los OR.
+
+```{r}
+exp(confint(regre_log))[-1, , drop=FALSE]
+```
+
+En este ejemplo, el predictor categórico tenía solo dos niveles (Si y No), por lo que se obtiene el valor p que prueba su asociación con el desenlace ("bajo_peso") a partir de la tabla de coeficientes de la regresión (p = 0.0461).
+
+## 1.3 Interpretando los resultados
+
+Las madres con hipertensión durante el embarazo tienen significativamente mayores odds de tener un recien nacido con bajo_peso en comparación con madres sin hipertensión (OR=3.37; IC 95% = 1.02, 11.09; p = 0.0046). Específicamente, tienen aproximadamente 237% más odds de presentar el desenlace.
+
+## 1.4 Estimando OR usando regresión logística para un predictor numérico
+
+Usando el mismo dataset, la siguiente pregunta que intentaremos responder usando regresión logística es ¿cuál es la asociación entre el bajo peso al nacer ("bajo_peso") y la edad de la madre ("edad_madre")?
+
+## 1.6 Ajustamos el modelo
+
+```{r}
+regre_log_1 <- glm(bajo_peso ~ edad_madre, family = binomial, data = bajo_peso_1)
+
+summary(regre_log_1)$coef
+```
+
+El coeficiente de regresión para la edad (0.0512) indica cuánto cambia el logaritmo de las odds del desenlace por cada aumento de un año en la edad materna. Si convertimos esto a un OR exponenciandolos, obtenemos:
+
+```{r}
+exp(coef(regre_log_1)[-1])
+```
+
+Finalmente, calcula un intervalo de confianza del 95% para el OR usando `confint()` y exponenciando los resultados.
+
+```{r}
+exp(confint(regre_log_1)[-1,])
+```
+
+## 1.7 Interpretando el resultado
+
+Entre las madres evaluadas, la edad materna no muestra una asociación estadísticamente significativa con el bajo peso al nacer (OR = 0.95; IC 95% = 0.89, 1.01; p = 0.105). Aunque el valor puntual sugiere que por cada año adicional de edad , las odds de bajo peso disminuyen aproximadamente un 5%, el intervalo de confianza incluye el valor nulo ("1.00") y el valor p es mayor a 0.05.
+
+## 1.8 Cómo reportar los resultados de una regresión logística para un reporte científico.
+
+Aquí usamos funciones que ya hemos empleado en sesiones anteriores. tbl_uvregression() es la función que permite producir tablas con resultados de la regresión logística. Como argumento incluye el tipo de regresión, variables y otras especificaciones.
+
+```{r}
+theme_gtsummary_language(language = "es")
+```
+
+```{r}
+tabla_reg_logi <- bajo_peso_1 |>
+  tbl_uvregression(
+    include = c(edad_madre, fuma, hipertension),
+    y = bajo_peso,
+    method = glm,
+    method.args = list(family = binomial),
+    exponentiate = TRUE,
+    conf.int = TRUE,
+    hide_n = TRUE,
+    add_estimate_to_reference_rows = FALSE,
+    pvalue_fun = ~ style_pvalue(.x, digits = 3),
+    estimate_fun = ~ style_number(.x, digits = 2),
+    label = list(
+      edad_madre ~ "Edad de la madre (años)",
+      fuma ~ "Habito de fumar",
+      hipertension ~ "Hipertensión"
+    )
+  ) |>
+  bold_labels() |>
+  bold_p(t = 0.05) |>
+  modify_header(estimate = "**OR no ajustado**", p.value = "**Valor P**")
+```
+
+Imprime la tabla
+
+```{r}
+tabla_reg_logi
+```
+
+## 2 Regresión de Poisson
+
+La regresión de Poisson es un modelo de regresión para datos de conteo y de tasas. Al igual que el modelo de regresión logística, este es un tipo de modelo lineal generalizado que se usa cuando el desenlace (variable dependiente) es un conteo. Aunque los datos de conteo y tasas son muy comunes en medicina y ciencias de la salud, la regresión de Poisson está subutilizada en la investigación médica.
+
+Básicamente, la regresión de Poisson modela la relación lineal entre:
+
+**Desenlace:** Variable de conteo (por ejemplo, número de hospitalizaciones, paridad, lesiones cancerosas, partos prematuros). Esta variable se transforma a escala de logaritmo natural.
+
+**Predictores/variables independientes:** Variables numéricas (por ejemplo, edad, peso materno) y variables categóricas (por ejemplo, raza, hábito de fumar, irritabilidad uterina).
+
+**Usando la regresión de poisson, podemos evaluar:** La relación entre el número de partos prematuros previos ey los factores clinicos y demograficos de la madre.
+
+En la sección anterior, reportamos como medida de efecto OR para la regresión logística. Para la regresión de Poisson, al tomar el exponente del coeficiente, obtenemos la razón de tasas (rate ratio, RR), también conocida como razón de tasas de incidencia (incidence rate ratio, IRR).
+
+## 2.1 Sobre los datos para esta práctica
+
+El dataset "bajo_peso_limpio" (189 registros), se utilizara 4 variables para este analisis:
+
+- **fuma:** Hábito de fumar de la madre (categórica: No, Si).
+
+- **irritabilidad_utero:** Presencia de irritabilidad uterina (categórica: No, Si).
+
+- **edad_madre:** Edad de la madre en años (numérica).
+
+- **partos_prematuros:** Número de partos prematuros previos (conteo: 0, 1, 2, 3).
+
+## 2.2 El problema en este ejercicio
+
+Usando regresión de Poisson evaluaremos la relación entre el número de partos prematuros previos (variable "partos_prematuros") y los factores maternos ("fuma", "irritabilidad_utero" y "edad_madre").
+
+## 2.3 Ajustamos modelos de regresión de Poisson
+
+Ahora, ajustamos modelos de regresión de Poisson para las 3 variables predictoras usando la función "glm()" con "family" = "poisson". Seguido a esto, usamos "summary()" para ver los resultados.
+
+- **Para la variable "fuma":**
+
+```{r}
+reg_poisson1 = glm(partos_prematuros ~ fuma, data = bajo_peso_1, family = "poisson")
+summary(reg_poisson1)
+```
+
+- **Para la variable "irritabilidad_utero":**
+
+```{r}
+reg_poisson2 = glm(partos_prematuros ~ irritabilidad_utero, data = bajo_peso_1, family =  "poisson")
+summary(reg_poisson2)
+```
+
+- **Para la variable "edad madre":**
+
+```{r}
+reg_poisson2 = glm(partos_prematuros ~ edad_madre, data = bajo_peso_1, family = "poisson")
+summary(reg_poisson2)
+```
+
+A partir de los resultados que se muestran en la sección de Coefficients, las variables hábito de fumar (p = 0.00569) e irritabilidad uterina (p = 0.00097) están significativamente relacionadas con el número de partos prematuros previos (p \< 0.05), mientras que la edad materna no muestra significancia estadística (p = 0.27381).
+
+## 2.4 Cómo interpretar y reportar los resultados de una regresión de Poisson
+
+Como en la sección anterior, usamos tbl_regression() para generar una tabla con los resultados. Aquí, para la interpretación, exponenciamos los coeficientes para obtener la razón de tasas de incidencia (IRR).
+
+```{r}
+tabla_reg_poisson <- bajo_peso_1 |>
+  tbl_uvregression(
+    include = c(fuma, irritabilidad_utero, edad_madre),
+    y = partos_prematuros,
+    method = glm,
+    method.args = list(family = poisson),
+    exponentiate = TRUE,
+    conf.int = TRUE,
+    hide_n = TRUE,
+    add_estimate_to_reference_rows = FALSE,
+    pvalue_fun = ~ style_pvalue(.x, digits = 3),
+    estimate_fun = ~ style_number(.x, digits = 2),
+    label = list(
+      fuma ~ "Habito de fumar",
+      irritabilidad_utero ~ "Infección uterina",
+      edad_madre ~ "Edad de la madre (años)"
+    )
+  ) |>
+  bold_labels() |>
+  bold_p(t = 0.05) |>
+  modify_header(estimate = "**IRR no ajustado**", p.value = "**Valor P**")
+```
+
+Imprime la tabla
+
+```{r}
+tabla_reg_poisson
+```
+
+Basándonos en esta tabla, podemos interpretar los resultados de la siguiente manera:
+
+**Hábito de fumar:** Las madres que fuman tienen una tasa de partos prematuros previos significativamente mayor en comparación con las madres que no fuman, con un IRR de 2.55 (IC 95%: 1.31, 4.96; "p = 0.006").
+
+**Irritabilidad uterina:** Las madres que presentan irritabilidad uterina tienen un mayor riesgo de antecedentes de partos prematuros, con un IRR de 3.11 (IC 95%: 1.59, 6.12; "p \< 0.001").
+
+**Edad de la madre:** El aumento de un año en la edad materna no se asocia de forma estadísticamente significativa con el número de partos prematuros previos (IRR = 1.03; IC 95%: 0.98, 1.09; "p = 0.274").

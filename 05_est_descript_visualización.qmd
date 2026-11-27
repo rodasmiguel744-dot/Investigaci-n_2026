@@ -1,0 +1,255 @@
+---
+title: "Visualización de datos: Factores asociados al Bajo Peso"
+author: "Rodas Lava Miguel"
+format: html
+editor: visual
+---
+
+# Paquetes para visualizar datos
+
+```{r}
+#install.packages("gridExtra")
+```
+
+```{r}
+library(tidyverse)
+library(rio)
+library(here)
+library(gridExtra) ## Para múltiple gráficos en una sola página
+library(GGally) ## Para gráficos de correlación
+library(forcats)
+```
+
+# Cargando los datos
+
+El dataset contiene los datos clínicos de 189 madres y sus recién nacidos, el dataset incluye 11 variables analíticas.
+
+```{r}
+datos_bajo_peso <- read.csv("bajo_peso_limpio.csv")
+```
+
+## Examinamos los datos
+
+`str()` es la función para ver la estructura de los datos.
+
+```{r}
+str(datos_bajo_peso)
+```
+
+## Conversión de caracteres a factor (categóricos) usando la función `mutate_if()`
+
+Las variables categóricas (ej. Estadio T) han sido importadas como caracteres. Necesitamos transformalo a factores. En RStudio, factores es el tipo de dato para trabajar con variables categóricas.
+
+```{r}
+datos_graficos <- datos_bajo_peso |> 
+  mutate_if(is.character, as.factor)
+```
+
+# Visualizando distribución de datos
+
+# 1. Visualizando datos categóricos
+
+Gráficos de barra Los gráficos de barra son adecuados para mostrar frecuencias de variables categóricas.
+
+```{r}
+datos_graficos |>  
+  ggplot(aes(x = raza_decodificada)) +
+  geom_bar()
+```
+
+Aquí, añadimos la función `fct_infreq()` de paquete forcats para ordenar (en orden decreciente) las barras del conteo, por estado marital.
+
+```{r}
+datos_graficos |>  
+  ggplot(aes(x = fct_infreq(raza))) +
+  geom_bar()
+  labs(y = "frecuencia de Madres" , x = "Etnia / Raza de la madre")
+```
+
+Con la función `labs()` podemos añadir nombres a los ejes del gráficos.
+
+Para el gráfico de barra podemos usar frecuencias relativas. Por ejemplo, un gráfico de barras que muestre proporciones. Aquí es necesario calcular las proporciones. Nota que seguida a `y =` se muestra el cálculo para convertir los conteos a proporciones.
+
+```{r}
+datos_graficos |>  
+  ggplot(aes(x = raza, y = ..count../sum(after_stat(count)))) +
+  geom_bar() +
+  labs(y = "Proporción (Porcentaje / 100)", x = "Etnia de la madre")
+```
+
+# 2. Visualizando Datos Numéricos
+
+## 2.1. Con histogramas
+
+```{r}
+datos_graficos |>  
+  ggplot(aes(x = peso_nacer)) +
+  geom_histogram() +
+  labs(y = "Frecuencia de nacimientos", x = "Peso al Nacer (gramos)")
+```
+
+Un histograma de proporciones. Aquí `..density..` es la estimación de densidad que reemplaza al conteo crudo. Toda el area del gráfico de densidad suma 1.
+
+```{r}
+datos_graficos  |>  
+  ggplot(aes(x = peso_nacer)) +
+  geom_histogram(aes(y = ..density..)) +
+  labs(y = "Densidad", x = "Peso al Nacer (gramos)")
+```
+
+A veces, puede ser util visualizar gráficos de lado a lado. Aquí dos histogramas lado a lado usando la función `grid.arrange()`
+
+```{r}
+  grafico_frecuencia <- datos_graficos |> ggplot(aes(x = peso_nacer)) +
+  geom_histogram() +
+  labs(y = "Frecuencia", x = "Peso al Nacer (g))")
+
+  grafico_densidad <- datos_graficos  |>  
+  ggplot(aes(x = peso_nacer)) +
+  geom_histogram(aes(y = ..density..)) +
+  labs(y = "Density", x = "Peso al Nacer (g)")
+```
+
+```{r}
+grid.arrange(grafico_frecuencia, grafico_densidad, ncol = 2)
+```
+
+Conteo con un número de barras distinto
+
+Podemos cambiar los intervalos para la generación del histograma usando el argumento bins dentro de la función `geom_histogram()`
+
+```{r}
+datos_graficos |>  
+  ggplot(aes(x = peso_nacer)) +
+  geom_histogram(bins = 10) +
+  labs(y = "Frecuencia", x = "Peso al Nacer (g))")
+```
+
+Modificando los colores de las barras del histograma.
+
+```{r}
+datos_graficos |>  
+  ggplot(aes(x = peso_nacer)) +
+  geom_histogram(
+    color = "white", ## Color de las barras
+    fill = "red" ## Color de las barras
+    ) + 
+  labs(y = "Frecuencia", 
+       x = "Peso al nacer (g)))")
+```
+
+Modificando color en gráficos de barras. Nota que aquí, usamos el argumento fill para colorear las barras pertenecientes a las categorías.
+
+## 2.2. Con Boxplots (gráfico de cajas y bigotes)
+
+Para mostrar datos de una variable en un gráfico de cajas y bigotes usamos la función `geom_boxplot()`
+
+```{r}
+datos_graficos |> 
+  ggplot(aes(y = edad_madre)) + 
+  geom_boxplot(fill = "aquamarine", color ="black") +
+  theme(axis.text.x  = element_blank(),
+        axis.ticks.x = element_blank()) +
+  labs(y = "Edad cronológica Materna (años)")
+```
+
+La función nativa de R, `boxplot()`, permite realizar el mismo gráfico.
+
+```{r}
+box_edad_base = boxplot(datos_graficos$edad_madre,
+                         ylab = "Edad de la madre",
+                         horizontal = TRUE, 
+                         col = "salmon")
+  
+```
+
+# 3. Visualizando variables categóricas *versus* categóricas
+
+```{r}
+datos_graficos |> 
+  ggplot(aes(x = fuma, fill = bajo_peso)) +
+  geom_bar(position = "dodge") + ## Sin este argumento, las barras estarán una sobre otras
+  labs(y = "Cantidad de Casos",  
+       x = "Habito de fumar de la Madre",
+       fill = "¿Nacio con Bajo Peso?")
+```
+
+# 4. Visualizando distribución de variables continuas *versus* categóricas
+
+## 4.1. Gráficos de barras
+
+```{r}
+datos_graficos |> 
+  group_by(hipertension, fuma) |> 
+  summarise(n = n(),
+            promedio = mean(peso_nacer, na.rm = TRUE),
+            de = sd(peso_nacer, na.rm = TRUE)) |> 
+  ggplot(aes(x = hipertension, y = promedio, fill = fuma)) +
+  geom_bar(stat = "identity", position = "dodge") +
+  geom_errorbar(aes(ymin = promedio - de, ymax = promedio + de),
+                width = 0.5, size = 0.75, position = position_dodge(0.9)) +
+  labs(y = "Promedio de Peso al Nacer (g)", fill = "¿Madre Fumadora?", x = "Padece Hipertensión?")
+```
+
+## 4.2. Boxplots lado a lado
+
+```{r}
+datos_graficos |>  
+  ggplot(aes(y = peso_nacer, x = irritabilidad_utero, fill = irritabilidad_utero)) +
+  geom_boxplot() +
+  labs(y = "Peso al Nacer (gramos)", x = "Presencia de Irritabilidad Uterina")
+```
+
+## 4.3. Filas de histogramas
+
+```{r}
+datos_graficos |>  
+  filter(!is.na(raza_decodificada) & !is.na(bajo_peso) & !is.na(peso_nacer)) |>
+  group_by(raza_decodificada) |>  
+  ggplot(aes(x = peso_nacer)) +
+  geom_histogram(aes(y = ..density..), bins = 20,
+                 color = "black", fill = "white") +
+  labs(x = "Peso del recien nacido (g)", y = "Proporción") +
+  facet_wrap(~raza_decodificada, nrow = 4) +
+  ggtitle("Distribución del Peso al Nacer segun Etnia Materna")
+```
+
+# 5. Visualización para variables continuas versus continuas
+
+Usamos la función geom_point para generar gráficos de dispersión y visualizar la relación de dos varaibles numéricas
+
+```{r}
+datos_graficos |> 
+  ggplot(aes(x = peso_madre, y = peso_nacer)) +
+  geom_point() +
+  labs(x = "Peso materno Progestacional (kg)", y = "Peso del Recien Nacido (gramos)")
+```
+
+La función geom_smoth añade una línea de regresión al gráfico. "lm" es para linear model
+
+```{r}
+datos_graficos |> 
+  ggplot(aes(x = peso_madre, y = peso_nacer)) +
+  geom_point() +
+  geom_smooth(method = "lm", se = TRUE, color = "red", fill = "pink") +
+  labs(x = "Peso Materno (kg)", y = "Peso del Recien Nacido (g)")
+```
+
+Finalmente, la función `ggpairs()` permite visualizar multiple variables numerica a la vez. Aquí, combinamos la funciónm select() (para seleccionar las variables numéricas) y ggpairs, para generar el gráfico y los coeficientes de correlación.![](http://127.0.0.1:39271/chunk_output/s/07511291/cpgrac3om72s8/000016.png)
+
+```{r}
+datos_graficos |>  
+  select(edad_madre, peso_madre, peso_nacer) %>% 
+  ggpairs(columnLabels = c("Edad Materna", "Peso Materno", "Peso al Nacer"))
+```
+
+# 6. Exportando figuras
+
+```{r}
+ggsave(
+  "grafico_distribucion_bajo_peso.png",
+  width = 7, # Ancho
+  height = 4, # Alto
+  dpi = 300 # resolución
+) 
+```
